@@ -169,6 +169,18 @@ input.board-title-input {
 .hdr-btn:hover { background: rgba(255,255,255,.32); }
 .hdr-btn.on { background: var(--field); color: var(--green); }
 .hdr-btn .count { background: var(--green); color: #fff; border-radius: 99px; padding: 0 6px; font-size: 11px; }
+.by-select {
+  border: none; background: rgba(255,255,255,.2); color: inherit; font-family: inherit;
+  padding: 7px 8px; border-radius: 9px; font-weight: 800; font-size: 13px; cursor: pointer; max-width: 170px;
+}
+.by-select:hover { background: rgba(255,255,255,.32); }
+.by-select.on { background: var(--field); color: var(--green); }
+.by-select option { color: var(--ink); background: var(--surface); }
+#main.bg-light .by-select { background: rgba(0,0,0,.05); }
+#main:not(.board-bg) .by-select { background: var(--surface-2); }
+.avatar.xs { width: 18px; height: 18px; font-size: 8.5px; box-shadow: none; }
+.by-badge { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-size: 11px; font-weight: 700; color: var(--ink-faint); }
+.by-badge + .avatar-stack { margin-left: 4px; }
 .me-btn { border: none; background: transparent; padding: 0; border-radius: 50%; }
 .me-btn .avatar { box-shadow: 0 0 0 2px rgba(255,255,255,.8); }
 

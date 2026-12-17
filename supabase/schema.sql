@@ -102,3 +102,7 @@ begin
     execute format('alter publication supabase_realtime add table public.%I', t);
   end loop;
 end $$;
+
+-- Who added a card (the teammate picked under "Who are you?"; not a login)
+alter table public.kb_cards add column if not exists created_by uuid references public.kb_members(id) on delete set null;
+create index if not exists kb_cards_created_by_idx on public.kb_cards(created_by);

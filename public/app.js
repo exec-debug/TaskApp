@@ -48,6 +48,7 @@ const ui = {
   me: localStorage.getItem('kb_me'),
   search: '',
   filters: { members: new Set(), labels: new Set(), due: '', hideDone: false },
+  addedBy: localStorage.getItem('kb_by') || '', // '' = everyone, 'me', or a member id
   openCardId: null,
   modal: null,            // 'card' | 'settings' | 'new-board'
   settingsTab: 'team',
@@ -113,6 +114,20 @@ const membersSorted = () => Object.values(S.members).sort(byPos);
 const commentsOf = (cid) => Object.values(S.comments).filter((c) => c.card_id === cid).sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
 const board = () => S.boards[ui.boardId];
 const me = () => S.members[ui.me] || null;
+// Who added a card: the teammate picked under "Who are you?" (not a login).
+let nudgedMe = false;
+function creatorId() {
+  if (!ui.me && !nudgedMe) {
+    nudgedMe = true;
+    toast('Pick who you are so cards show who added them', '', { label: 'Pick me', fn: () => { const b = document.querySelector('[data-act="me"]'); if (b) b.click(); } });
+  }
+  return ui.me || null;
+}
+function addedByTarget() { return ui.addedBy === 'me' ? (ui.me || '__nobody__') : ui.addedBy; }
+function addedBySelectHtml() {
+  const opts = [['', "Everyone's cards"], ['me', 'Only mine']].concat(membersSorted().map((m) => [m.id, `Added by ${m.name}`]));
+  return `<select class="by-select ${ui.addedBy ? 'on' : ''}" id="by-select" title="Show cards added by">${opts.map(([v, n]) => `<option value="${v}" ${ui.addedBy === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+}
 const lastPos = (rows) => (rows.length ? rows[rows.length - 1].position + 1024 : 1024);
 
 function posBetween(prev, next) {
@@ -382,6 +397,7 @@ function renderHeader() {
     <div class="view-switch">${views.map(([k, n]) => `<button class="${ui.view === k ? 'active' : ''}" data-act="view" data-view="${k}">${n}</button>`).join('')}</div>
     <div class="header-right">
       <label class="search-box" title="Search (press /)"><span>🔍</span><input id="search" placeholder="Search cards" value="${esc(ui.search)}" autocomplete="off"></label>
+      ${addedBySelectHtml()}
       <button class="hdr-btn ${fc ? 'on' : ''}" data-act="filter">⚲ Filter${fc ? ` <span class="count">${fc}</span>` : ''}</button>
       <button class="me-btn" data-act="me" title="${me() ? `You are ${esc(me().name)}` : 'Who are you?'}">${avatar(me())}</button>
       ${syncHtml()}
@@ -416,6 +432,7 @@ function syncBadge() {
 
 function cardMatches(c) {
   const f = ui.filters;
+  if (ui.addedBy && c.created_by !== addedByTarget()) return false;
   if (f.hideDone && c.done) return false;
   if (f.members.size && !c.member_ids.some((m) => f.members.has(m))) return false;
   if (f.labels.size && !c.label_ids.some((l) => f.labels.has(l))) return false;
@@ -482,6 +499,8 @@ function cardHtml(c, cc) {
   if (c.description && c.description.trim()) badges.push('<span class="badge" title="Has a description">≡</span>');
   if (cl.length) badges.push(`<span class="badge check ${clDone === cl.length ? 'complete' : ''}">☑ ${clDone}/${cl.length}</span>`);
   if (cc[c.id]) badges.push(`<span class="badge" title="Comments">💬 ${cc[c.id]}</span>`);
+  const by = c.created_by && S.members[c.created_by];
+  if (by) badges.push(`<span class="by-badge" title="Added by ${esc(by.name)}">by ${avatar(by, 'xs')}</span>`);
   if (members.length) badges.push(`<span class="avatar-stack">${members.map((m) => avatar(m, 'sm')).join('')}</span>`);
   return `
     <div class="card ${c.done ? 'done' : ''} ${c.cover ? 'has-cover' : ''}" data-card="${c.id}" data-act="open-card" data-id="${c.id}">
@@ -503,7 +522,7 @@ function renderBoard(b, view) {
   const caret = active && 'selectionStart' in active ? active.selectionStart : null;
 
   const cc = commentCounts();
-  const filtering = filterCount() > 0 || !!ui.search;
+  const filtering = filterCount() > 0 || !!ui.search || !!ui.addedBy;
   const lists = listsOf(b.id);
   const listHtml = (l) => {
     const cards = cardsOf(l.id);
@@ -644,7 +663,7 @@ function renderTable(b, view) {
             <td>${cl.length ? `<span class="mini-progress"><span class="bar"><i style="width:${Math.round(progress(c) * 100)}%"></i></span>${cl.filter((i) => i.done).length}/${cl.length}</span>` : '<span class="muted">—</span>'}</td>
           </tr>`;
   }).join('')}</tbody>
-      </table>` : `<div class="empty-state" style="margin-top:20px"><div class="big">🔍</div><h2>No cards here</h2><p>${filterCount() || ui.search ? 'Nothing matches your search or filters.' : 'Add a card above to get started.'}</p></div>`}
+      </table>` : `<div class="empty-state" style="margin-top:20px"><div class="big">🔍</div><h2>No cards here</h2><p>${filterCount() || ui.search || ui.addedBy ? 'Nothing matches your search or filters.' : 'Add a card above to get started.'}</p></div>`}
     </div>`;
 }
 const progress = (c) => { const cl = c.checklist || []; return cl.length ? cl.filter((i) => i.done).length / cl.length : -1; };
@@ -846,7 +865,7 @@ function renderCardModal(fresh = false) {
               <button class="btn btn-danger btn-block" data-act="delete-card">🗑 Delete</button>
             </div>
           </div>
-          <div class="hint">Created ${ago(c.created_at)} · ${esc(b ? b.name : '')}</div>
+          <div class="hint">${c.created_by && S.members[c.created_by] ? `Added by <b>${esc(S.members[c.created_by].name)}</b> · ` : 'Added '}${ago(c.created_at)} · ${esc(b ? b.name : '')}</div>
         </div>
       </div>
     </div>`;
@@ -999,7 +1018,7 @@ function onFilterAct(act, el) {
   if (act === 'fl') toggle(f.labels, el.dataset.id);
   if (act === 'fd') f.due = el.dataset.k;
   if (act === 'fh') f.hideDone = !f.hideDone;
-  if (act === 'fclear') { f.members.clear(); f.labels.clear(); f.due = ''; f.hideDone = false; ui.search = ''; }
+  if (act === 'fclear') { f.members.clear(); f.labels.clear(); f.due = ''; f.hideDone = false; ui.search = ''; ui.addedBy = ''; localStorage.removeItem('kb_by'); }
   refreshPopover();
   renderHeader();
   renderView();
@@ -1101,7 +1120,7 @@ function submitComposer() {
   if (!l) { ui.composer = null; render(); return; }
   insertRow('cards', {
     board_id: l.board_id, list_id: l.id, title, description: '', position: lastPos(cardsOf(l.id)),
-    start_date: null, due_date: null, priority: 'none', cover: null, label_ids: [], member_ids: [], checklist: [], done: false, archived: false,
+    start_date: null, due_date: null, priority: 'none', cover: null, label_ids: [], member_ids: [], checklist: [], done: false, archived: false, created_by: creatorId(),
   });
   comp.text = '';
   render();
@@ -1233,7 +1252,7 @@ const ACTIONS = {
       const l = S.lists[$('#cal-add-list').value];
       insertRow('cards', {
         board_id: l.board_id, list_id: l.id, title, description: '', position: lastPos(cardsOf(l.id)),
-        start_date: null, due_date: x.dataset.date, priority: 'none', cover: null, label_ids: [], member_ids: [], checklist: [], done: false, archived: false,
+        start_date: null, due_date: x.dataset.date, priority: 'none', cover: null, label_ids: [], member_ids: [], checklist: [], done: false, archived: false, created_by: creatorId(),
       });
       closePopover();
     });
@@ -1266,7 +1285,7 @@ const ACTIONS = {
       board_id: c.board_id, list_id: c.list_id, title: `${c.title} (copy)`, description: c.description,
       position: posBetween(c.position, next ? next.position : null), start_date: c.start_date, due_date: c.due_date,
       priority: c.priority, cover: c.cover, label_ids: [...c.label_ids], member_ids: [...c.member_ids],
-      checklist: (c.checklist || []).map((it) => ({ ...it, id: uid(), done: false })), done: false, archived: false,
+      checklist: (c.checklist || []).map((it) => ({ ...it, id: uid(), done: false })), done: false, archived: false, created_by: creatorId(),
     });
     openCard(copy.id);
     toast('Card duplicated');
@@ -1431,6 +1450,12 @@ document.addEventListener('input', (e) => {
 });
 
 document.addEventListener('change', (e) => {
+  if (e.target.id === 'by-select') {
+    ui.addedBy = e.target.value;
+    if (ui.addedBy) localStorage.setItem('kb_by', ui.addedBy); else localStorage.removeItem('kb_by');
+    if (ui.addedBy === 'me' && !ui.me) toast('Pick who you are first (top right)');
+    render(); return;
+  }
   const t = e.target;
   if (t.id === 'card-list') {
     const c = S.cards[ui.openCardId];
@@ -1486,7 +1511,7 @@ document.addEventListener('keydown', (e) => {
       if (!title || !l) return;
       insertRow('cards', {
         board_id: l.board_id, list_id: l.id, title, description: '', position: lastPos(cardsOf(l.id)),
-        start_date: null, due_date: null, priority: 'none', cover: null, label_ids: [], member_ids: [], checklist: [], done: false, archived: false,
+        start_date: null, due_date: null, priority: 'none', cover: null, label_ids: [], member_ids: [], checklist: [], done: false, archived: false, created_by: creatorId(),
       });
       t.value = '';
       setTimeout(() => $('#table-add-title') && $('#table-add-title').focus(), 30);
