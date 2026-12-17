@@ -1,5 +1,7 @@
 # TaskApp
 
+**Live: https://taskapp-board.vercel.app**
+
 A shared, Trello-style task board for a small team. Drag-and-drop lists and
 cards, live updates between everyone's browsers, and Supabase as the database.
 
@@ -55,7 +57,7 @@ security allows the anonymous role to read and write the `kb_*` tables only.
 
 ## Deploying
 
-Vercel serves `public/` as static files. Pushes to `main` deploy to production;
+Vercel project `taskapp-board` (team Paulyne) is linked to this repo and serves `public/` as static files. Pushes to `main` deploy to production;
 pushes to any other branch get their own preview URL.
 
 To run locally: `cd public && python3 -m http.server 8000`, then open
