@@ -7,6 +7,18 @@ cards, live updates between everyone's browsers, and Supabase as the database.
 "Who are you?" (the avatar in the header) only picks the name your comments
 are signed with on that device; it is not an account.
 
+## Previews
+
+| Board | Card details |
+|---|---|
+| ![Board](previews/1-board.png) | ![Card](previews/2-card.png) |
+| **Table** | **Calendar** |
+| ![Table](previews/3-table.png) | ![Calendar](previews/4-calendar.png) |
+| **Filters** | **Team settings** |
+| ![Filters](previews/5-filters.png) | ![Settings](previews/6-settings-team.png) |
+
+Phone: ![Mobile](previews/7-mobile.png)
+
 ## Features
 
 - **Boards**: as many as you like, each with its own emoji, background and labels.
