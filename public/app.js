@@ -31,7 +31,7 @@ const PRIORITIES = [
 ];
 const PRIO_FACE = { urgent: '🔥 Urgent', high: '▲ High', medium: 'Medium', low: 'Low' };
 const PRIO_RANK = { urgent: 4, high: 3, medium: 2, low: 1, none: 0 };
-const EMOJIS = ['📋', '🌿', '🚀', '🎯', '💡', '🛠️', '📈', '🎨', '📣', '💼', '🧪', '🗓️', '🏡', '⭐', '🔥', '📦'];
+const EMOJIS = ['📋', '✅', '🚀', '🎯', '💡', '🛠️', '📈', '🎨', '📣', '💼', '🧪', '🗓️', '🏡', '⭐', '🔥', '📦'];
 const TEMPLATES = {
   kanban: { name: 'Kanban — To Do · In Progress · Done', lists: ['To Do', 'In Progress', 'Done'] },
   review: { name: 'With review — Backlog · To Do · Doing · Review · Done', lists: ['Backlog', 'To Do', 'Doing', 'Review', 'Done'] },
@@ -431,7 +431,7 @@ function renderView() {
   const view = $('#view');
   const b = board();
   if (!b) {
-    view.innerHTML = `<div class="empty-state"><div class="big">🌿</div><h2>Create your first board</h2>
+    view.innerHTML = `<div class="empty-state"><div class="big">📋</div><h2>Create your first board</h2>
       <p>Boards hold lists, lists hold cards. Everyone with this link sees the same boards.</p>
       <button class="btn btn-primary" data-act="new-board">＋ New board</button></div>`;
     return;

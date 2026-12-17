@@ -219,7 +219,7 @@ input.list-title-input {
   background: var(--surface); border-radius: 10px; box-shadow: var(--shadow-sm);
   padding: 9px 10px 8px; cursor: pointer; position: relative;
   border: 1.5px solid transparent; transition: border-color .1s, box-shadow .1s;
-  overflow: hidden;
+  overflow: hidden; flex-shrink: 0;
 }
 .card:hover { border-color: #c9d6ce; box-shadow: var(--shadow); }
 .card.has-cover { padding-top: 0; }
