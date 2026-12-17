@@ -366,11 +366,11 @@ function renderHeader() {
     main.classList.remove('board-bg', 'bg-light');
     head.innerHTML = `<button class="icon-btn menu-btn" data-act="toggle-sidebar" title="Menu">☰</button>
       <strong style="font-size:17px">TaskApp</strong>
-      <div class="header-right">${syncHtml()}</div>`;
+      <div class="header-right">${syncHtml()}${themeBtnHtml()}</div>`;
     return;
   }
   main.classList.add('board-bg');
-  main.classList.toggle('bg-light', !!(BACKGROUNDS[b.background] || [])[2]);
+  main.classList.toggle('bg-light', !!(BACKGROUNDS[b.background] || [])[2] && !isDark());
   main.style.setProperty('--board-bg', bgCss(b.background));
   const fc = filterCount();
   const views = [['board', '▦ Board'], ['table', '☰ Table'], ['calendar', '📅 Calendar']];
@@ -385,6 +385,7 @@ function renderHeader() {
       <button class="hdr-btn ${fc ? 'on' : ''}" data-act="filter">⚲ Filter${fc ? ` <span class="count">${fc}</span>` : ''}</button>
       <button class="me-btn" data-act="me" title="${me() ? `You are ${esc(me().name)}` : 'Who are you?'}">${avatar(me())}</button>
       ${syncHtml()}
+      ${themeBtnHtml()}
       <button class="icon-btn" data-act="board-settings" title="Board settings">•••</button>
     </div>`;
   if (searchFocused) { const s = $('#search'); s.focus(); s.setSelectionRange(selStart, selStart); }
@@ -449,6 +450,20 @@ function commentCounts() {
   const cc = {};
   for (const c of Object.values(S.comments)) cc[c.card_id] = (cc[c.card_id] || 0) + 1;
   return cc;
+}
+
+// ---------- Theme (per device; not a login) ----------
+function isDark() { return document.documentElement.dataset.theme === 'dark'; }
+function themeBtnHtml() {
+  return `<button class="icon-btn theme-btn" data-act="toggle-theme" title="${isDark() ? 'Switch to light mode' : 'Switch to dark mode'}">${isDark() ? '☀️' : '🌙'}</button>`;
+}
+function syncThemeLink() {
+  const t = $('#theme-btn'); if (t) t.textContent = isDark() ? '☀️ Light mode' : '🌙 Dark mode';
+}
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  localStorage.setItem('kb_theme', t);
+  syncThemeLink(); render();
 }
 
 function titleHtml(t) {
@@ -1158,6 +1173,7 @@ function setChecklist(cardId, fn) {
 }
 
 const ACTIONS = {
+  'toggle-theme': () => setTheme(isDark() ? 'light' : 'dark'),
   'toggle-sidebar': () => {
     if (window.innerWidth <= 860) document.body.classList.toggle('sidebar-open');
     else document.body.classList.toggle('sidebar-collapsed');
@@ -1520,6 +1536,8 @@ setInterval(() => { if (ui.modal === 'card' && !isTypingInModal()) renderCardMod
 // ---------------------------------------------------------------- boot
 $('#new-board-btn').addEventListener('click', openNewBoard);
 $('#settings-btn').addEventListener('click', () => openSettings('team'));
+$('#theme-btn').addEventListener('click', () => setTheme(isDark() ? 'light' : 'dark'));
+syncThemeLink();
 $('#view').innerHTML = '<div class="loading">Loading your boards…</div>';
 $('#main').classList.add('board-bg');
 $('#main').style.setProperty('--board-bg', bgCss('forest'));
