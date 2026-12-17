@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TaskApp · Team Boards</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar" aria-label="Boards">
+      <div class="brand">
+        <span class="brand-icon">🌿</span>
+        <div>
+          <div class="brand-name">TaskApp</div>
+          <div class="brand-sub">Team boards</div>
+        </div>
+      </div>
+      <div class="side-section-title">
+        <span>Boards</span>
+        <button class="icon-btn" id="new-board-btn" title="New board">＋</button>
+      </div>
+      <nav id="board-nav"></nav>
+      <div class="side-bottom">
+        <div class="side-section-title"><span>Team</span></div>
+        <div id="team-avatars"></div>
+        <button class="side-link" id="settings-btn">⚙ Settings</button>
+      </div>
+    </aside>
+
+    <main id="main">
+      <header id="board-header"></header>
+      <section id="view" tabindex="-1"></section>
+    </main>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="popover-root"></div>
+  <div id="toasts" aria-live="polite"></div>
+
+  <script src="vendor/supabase.js"></script>
+  <script src="vendor/Sortable.min.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
