@@ -232,10 +232,9 @@ input.list-title-input {
 }
 .lbl.empty-name { min-width: 36px; }
 .lbl.soft {
-  height: 17px; padding: 0 6px; border-radius: 4px; font-size: 10.5px; font-weight: 800;
-  background: color-mix(in srgb, var(--c) 15%, #fff);
-  color: color-mix(in srgb, var(--c) 78%, #000);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 22%, transparent);
+  height: 17px; padding: 0 7px; border-radius: 99px; font-size: 10.5px; font-weight: 700;
+  background: color-mix(in srgb, var(--c) 10%, #fff);
+  color: color-mix(in srgb, var(--c) 55%, #5d6862);
 }
 .lbl.soft.empty-name { background: var(--c); min-width: 32px; height: 8px; padding: 0; }
 .card-code {
@@ -255,19 +254,19 @@ input.list-title-input {
 .card.done .done-toggle { background: var(--green); border-color: var(--green); color: #fff; }
 .card.done .card-title { color: var(--ink-soft); text-decoration: line-through; text-decoration-color: var(--ink-faint); }
 
-.card-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--ink-soft); font-weight: 700; }
+.card-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--ink-faint); font-weight: 600; }
 .card-badges:empty { display: none; }
 .badge { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 5px; }
 .badge.due.overdue { background: var(--red); color: #fff; }
 .badge.due.today { background: var(--amber); color: #fff; }
-.badge.due.soon { background: var(--amber-soft); color: #8a6111; }
+.badge.due.soon { background: #fcf6e6; color: #a08552; }
 .badge.due.done { background: var(--green); color: #fff; }
 .badge.check.complete { background: var(--green); color: #fff; }
-.badge.prio { font-size: 11px; font-weight: 800; }
-.prio-urgent { background: var(--red-soft); color: var(--red); }
-.prio-high { background: #fbefd9; color: #a76c0c; }
-.prio-medium { background: #e3ecf6; color: var(--blue); }
-.prio-low { background: #eef0ee; color: #6d7d74; }
+.badge.prio { font-size: 11px; font-weight: 700; }
+.prio-urgent { background: #fbf0ed; color: #b8705f; }
+.prio-high { background: #fbf4e6; color: #a8834a; }
+.prio-medium { background: #eef3f8; color: #6a87a6; }
+.prio-low { background: #f2f3f1; color: #87948c; }
 .card-badges .avatar-stack { margin-left: auto; }
 
 .card-ghost { opacity: .35; background: #dfe9e2 !important; }
@@ -315,6 +314,23 @@ input.list-title-input {
   font-weight: 700; font-size: 13px; box-shadow: var(--shadow-sm);
 }
 .filter-note button { border: none; background: none; color: var(--green); font-weight: 800; }
+
+/* ---------- Light (easy on the eyes) board backgrounds ---------- */
+#main.bg-light #board-header { background: rgba(255,255,255,.55); color: var(--ink); border-bottom: 1px solid rgba(0,0,0,.06); }
+#main.bg-light #board-header .icon-btn:hover { background: rgba(0,0,0,.06); }
+#main.bg-light .board-title:hover { background: rgba(0,0,0,.05); }
+#main.bg-light .view-switch { background: rgba(0,0,0,.05); }
+#main.bg-light .view-switch button:hover { background: rgba(0,0,0,.05); }
+#main.bg-light .search-box { background: rgba(0,0,0,.05); }
+#main.bg-light .hdr-btn, #main.bg-light .sync { background: rgba(0,0,0,.05); }
+#main.bg-light .hdr-btn:hover { background: rgba(0,0,0,.09); }
+#main.bg-light .me-btn .avatar { box-shadow: 0 0 0 2px #fff; }
+#main.bg-light .list { background: rgba(255,255,255,.62); box-shadow: 0 0 0 1px rgba(0,0,0,.05); }
+#main.bg-light .card { box-shadow: 0 1px 2px rgba(38,51,43,.07); border-color: rgba(0,0,0,.04); }
+#main.bg-light .card:hover { border-color: #c9d6ce; }
+#main.bg-light .add-list { background: rgba(0,0,0,.05); color: var(--ink-soft); }
+#main.bg-light .add-list:hover { background: rgba(0,0,0,.08); color: var(--ink); }
+#main.bg-light .loading { color: var(--ink-soft); }
 
 /* ---------- Table view ---------- */
 .table-wrap { padding: 14px 16px 30px; }

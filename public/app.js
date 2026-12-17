@@ -19,6 +19,8 @@ const KIND_BY_TABLE = Object.fromEntries(Object.entries(T).map(([k, v]) => [v, k
 const S = { members: {}, boards: {}, lists: {}, labels: {}, cards: {}, comments: {} };
 
 const BACKGROUNDS = {
+  linen: ['#f1ede4', '#e7eae2', 'light'], mist: ['#e9eef1', '#dde6ec', 'light'],
+  sage: ['#e6eee7', '#d8e5db', 'light'], blush: ['#f4ebe7', '#ede3ea', 'light'],
   forest: ['#2f6b4f', '#5c9a73'], ocean: ['#2d5d8a', '#4f8fc0'], sunset: ['#c8553d', '#e3a04f'],
   plum: ['#5b3f7a', '#9a6fb0'], berry: ['#a33b5c', '#d9708a'], mint: ['#2f8f86', '#6cc3a9'],
   sand: ['#a88450', '#d3b67f'], moss: ['#5a6b2f', '#93a858'], slate: ['#3b4a56', '#6b7f8e'],
@@ -361,13 +363,14 @@ function renderHeader() {
   const selStart = searchFocused ? active.selectionStart : 0;
 
   if (!b) {
-    main.classList.remove('board-bg');
+    main.classList.remove('board-bg', 'bg-light');
     head.innerHTML = `<button class="icon-btn menu-btn" data-act="toggle-sidebar" title="Menu">☰</button>
       <strong style="font-size:17px">TaskApp</strong>
       <div class="header-right">${syncHtml()}</div>`;
     return;
   }
   main.classList.add('board-bg');
+  main.classList.toggle('bg-light', !!(BACKGROUNDS[b.background] || [])[2]);
   main.style.setProperty('--board-bg', bgCss(b.background));
   const fc = filterCount();
   const views = [['board', '▦ Board'], ['table', '☰ Table'], ['calendar', '📅 Calendar']];
