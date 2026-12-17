@@ -448,6 +448,10 @@ function commentCounts() {
   return cc;
 }
 
+function titleHtml(t) {
+  const m = /^([A-Z]{1,4}-?\d{1,5})\s+[·\-:]\s+(.+)$/.exec(t || '');
+  return m ? `<span class="card-code">${esc(m[1])}</span>${esc(m[2])}` : esc(t);
+}
 function cardHtml(c, cc) {
   const labels = c.label_ids.map((id) => S.labels[id]).filter(Boolean).sort(byPos);
   const members = c.member_ids.map((id) => S.members[id]).filter(Boolean).sort(byPos);
@@ -464,10 +468,10 @@ function cardHtml(c, cc) {
   return `
     <div class="card ${c.done ? 'done' : ''} ${c.cover ? 'has-cover' : ''}" data-card="${c.id}" data-act="open-card" data-id="${c.id}">
       ${c.cover ? `<div class="card-cover" style="background:${color(c.cover)}"></div>` : ''}
-      ${labels.length ? `<div class="card-labels">${labels.map((l) => `<span class="lbl ${l.name ? '' : 'empty-name'}" style="background:${color(l.color)}" title="${esc(l.name)}">${esc(l.name)}</span>`).join('')}</div>` : ''}
+      ${labels.length ? `<div class="card-labels">${labels.map((l) => `<span class="lbl soft ${l.name ? '' : 'empty-name'}" style="--c:${color(l.color)}" title="${esc(l.name)}">${esc(l.name)}</span>`).join('')}</div>` : ''}
       <div class="card-title-row">
         <button class="done-toggle" data-act="toggle-done" data-id="${c.id}" title="${c.done ? 'Mark incomplete' : 'Mark complete'}">✓</button>
-        <span class="card-title">${esc(c.title)}</span>
+        <span class="card-title">${titleHtml(c.title)}</span>
       </div>
       <div class="card-badges">${badges.join('')}</div>
     </div>`;
@@ -615,7 +619,7 @@ function renderTable(b, view) {
     return `<tr data-act="open-card" data-id="${c.id}">
             <td><span class="t-title ${c.done ? 'done' : ''}">${esc(c.title)}</span>${cc[c.id] ? ` <span class="muted">💬${cc[c.id]}</span>` : ''}</td>
             <td><select data-table-list="${c.id}">${lists.map((l) => `<option value="${l.id}" ${l.id === c.list_id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></td>
-            <td>${labels.map((l) => `<span class="lbl" style="background:${color(l.color)}">${esc(l.name)}</span>`).join(' ') || '<span class="muted">—</span>'}</td>
+            <td>${labels.map((l) => `<span class="lbl soft" style="--c:${color(l.color)}">${esc(l.name)}</span>`).join(' ') || '<span class="muted">—</span>'}</td>
             <td>${members.length ? `<span class="avatar-stack">${members.map((m) => avatar(m, 'sm')).join('')}</span>` : '<span class="muted">—</span>'}</td>
             <td>${c.priority !== 'none' ? `<span class="badge prio prio-${c.priority}">${PRIO_FACE[c.priority]}</span>` : '<span class="muted">—</span>'}</td>
             <td>${c.due_date ? `<span class="badge due ${ds}">${fmtDate(c.due_date)}</span>` : '<span class="muted">—</span>'}</td>
